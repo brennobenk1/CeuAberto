@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Céu Aberto — dá pra sair hoje?</title>
 <meta name="description" content="Previsão do tempo do seu município e das cidades do Brasil, com chuva, vento, sol, lua e o que dá pra fazer ao ar livre hoje.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <defs> <clipPath id="r"><rect width="64" height="64" rx="14"/></clipPath> </defs> <g clip-path="url(#r)"> <rect width="64" height="64" fill="#0E3A4F"/> <circle cx="43.5" cy="23" r="9.5" fill="#DE9A3C"/> <path d="M-2 56 20 21 34 41 42.5 30 66 56Z" fill="#0E7C6B"/> <path d="M20 21 34 41 20 45.5Z" fill="#9FE3D3" opacity=".85"/> <path d="M42.5 30 51 41 42.5 43.5Z" fill="#9FE3D3" opacity=".55"/> <rect y="55" width="64" height="9" fill="#0B2E3F"/> </g> </svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <defs> <clipPath id="r"><rect width="64" height="64" rx="14"/></clipPath> </defs> <g clip-path="url(#r)"> <rect width="64" height="64" fill="#0E3A4F"/> <circle cx="43.5" cy="23" r="9.5" fill="#DE9A3C"/> <path d="M-2 56 20 21 34 41 42.5 30 66 56Z" fill="#0E7C6B"/> <path d="M20 21 34 41 20 45.5Z" fill="#9FE3D3" opacity=".85"/> <path d="M42.5 30 51 41 42.5 43.5Z" fill="#9FE3D3" opacity=".55"/> <rect y="55" width="64" height="9" fill="#0B2E3F"/> </g> </svg>">
+<meta name="theme-color" content="#0E3A4F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -40,7 +43,40 @@ header{position:sticky;top:0;z-index:30;background:rgba(241,244,241,.92);backdro
 .vazio-sug{padding:12px 14px;color:var(--fraco);font-size:14px}
 
 /* cartão principal */
-.cabeca{margin:16px 0 0;background:linear-gradient(165deg,#0E3A4F,#124E5C);color:#EAF2EF;border-radius:16px;padding:18px 18px 16px}
+.cabeca{margin:16px 0 0;background:linear-gradient(165deg,#0E3A4F,#124E5C);color:#EAF2EF;border-radius:16px;padding:18px 18px 16px;position:relative;overflow:hidden;transition:background .6s ease}
+.cabeca>*{position:relative;z-index:1}
+.cabeca.modo-sol{background:linear-gradient(165deg,#0F4460,#1A6A72)}
+.cabeca.modo-nublado{background:linear-gradient(165deg,#2B4450,#3D5A63)}
+.cabeca.modo-chuva{background:linear-gradient(165deg,#0A2735,#123F4A)}
+
+/* fundo animado */
+#ceu{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:16px}
+#ceu>div{position:absolute;inset:0}
+
+/* sol */
+.raios{position:absolute;width:520px;height:520px;right:-190px;top:-260px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,222,160,.16) 0deg 5deg,transparent 5deg 17deg);
+  -webkit-mask-image:radial-gradient(circle,#000 12%,rgba(0,0,0,.35) 42%,transparent 68%);
+  mask-image:radial-gradient(circle,#000 12%,rgba(0,0,0,.35) 42%,transparent 68%);
+  animation:girar 90s linear infinite}
+.brilho{position:absolute;inset:0;background:radial-gradient(circle at 84% 6%,rgba(255,206,130,.55),rgba(255,206,130,.14) 34%,transparent 62%);
+  animation:pulsar 7s ease-in-out infinite alternate}
+@keyframes girar{to{transform:rotate(360deg)}}
+@keyframes pulsar{from{opacity:.72}to{opacity:1}}
+
+/* fumaça / nublado */
+.fumaca i{position:absolute;display:block;border-radius:50%;filter:blur(22px);
+  background:radial-gradient(circle,rgba(240,246,243,.30),rgba(240,246,243,.06) 60%,transparent 72%);
+  animation:derivar linear infinite}
+@keyframes derivar{from{transform:translateX(-60%)}to{transform:translateX(260%)}}
+
+/* chuva */
+.chuva i{position:absolute;top:-10%;display:block;width:1.6px;border-radius:2px;rotate:5deg;
+  background:linear-gradient(transparent,rgba(196,226,244,.85));animation:cair linear infinite}
+.chuva::after{content:"";position:absolute;inset:auto 0 0;height:42%;
+  background:linear-gradient(transparent,rgba(8,32,44,.5))}
+@keyframes cair{from{transform:translate3d(0,-60px,0)}to{transform:translate3d(-34px,380px,0)}}
+@media(prefers-reduced-motion:reduce){.chuva i,.raios{display:none}}
 .cabeca .onde{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .cabeca h1{font-size:26px;font-weight:800;color:#fff}
 .cabeca .quando{font-size:13px;color:rgba(234,242,239,.6);margin-top:2px}
@@ -152,6 +188,7 @@ footer{margin:26px 0 22px;font-size:12px;color:var(--fraco);text-align:center}
 
   <div id="painel" class="oculto">
     <section class="cabeca anima">
+      <div id="ceu" aria-hidden="true"></div>
       <div class="onde">
         <div>
           <h1 id="nome">—</h1>
@@ -256,7 +293,7 @@ const cls=n=>n>=70?'bom':n>=45?'ok':'ruim';
 const selo=n=>n>=85?'ótimo':n>=70?'bom':n>=55?'dá pra ir':n>=40?'arriscado':'melhor não';
 
 /* ---------- estado ---------- */
-const S={lugar:null,dados:null,dia:0,ativo:'trilha',todas:false};
+const S={lugar:null,dados:null,dia:0,ativo:'trilha',todas:false,modo:null};
 
 /* ---------- dados (Brasil) ---------- */
 async function achar(t){
@@ -381,9 +418,42 @@ function render(){
     ?`${j?`Melhor horário: ${hm(j.ini)} às ${hm(j.fim)}. `:''}Deixe ${pior.a.nome.toLowerCase()} pra outro dia — ${m.notas[pior.a.id].por[0]||'as condições não ajudam'}.`
     :`Nada passa de ${top.n} pontos: ${m.notas[top.a.id].por[0]||'tempo instável'}.`;
 
+  fundo(m);
   $('#faixa-rot').textContent=`o dia inteiro · faixa verde = melhor horário para ${ATIVS.find(a=>a.id===S.ativo).nome.toLowerCase()}`;
   faixaDia(m);
   alertas(m); numeros(m); listaAtivs(m,rk); listaDias();
+}
+/* fundo animado conforme o tempo predominante do dia */
+function modoCeu(m){
+  const D=m.D, nuv=m.horas.reduce((a,h)=>a+h.nuv,0)/m.horas.length;
+  const molhadas=m.horas.filter(h=>h.cod>=51||h.chuva>0.1).length;
+  if(D.chuva>=1||D.prob>=55||D.cod>=51||molhadas>=4) return 'chuva';
+  if(nuv>=60||[3,45,48].includes(D.cod)) return 'nublado';
+  return 'sol';
+}
+function fundo(m){
+  const modo=modoCeu(m), cab=document.querySelector('.cabeca'), c=$('#ceu');
+  cab.classList.remove('modo-sol','modo-nublado','modo-chuva'); cab.classList.add('modo-'+modo);
+  if(S.modo===modo) return; S.modo=modo;
+  if(modo==='sol'){
+    c.innerHTML='<div class="sol"><span class="raios"></span><span class="brilho"></span></div>';
+  }else if(modo==='nublado'){
+    let h='';
+    for(let i=0;i<7;i++){
+      const w=90+Math.random()*130, alt=w*(.45+Math.random()*.3), dur=26+Math.random()*30;
+      h+=`<i style="width:${w}px;height:${alt}px;top:${-10+Math.random()*90}%;left:${-30-Math.random()*20}%;
+           animation-duration:${dur}s;animation-delay:${-Math.random()*dur}s;opacity:${.5+Math.random()*.5}"></i>`;
+    }
+    c.innerHTML=`<div class="fumaca">${h}</div>`;
+  }else{
+    let h='';
+    for(let i=0;i<48;i++){
+      const dur=.55+Math.random()*.6;
+      h+=`<i style="left:${Math.random()*108}%;height:${12+Math.random()*20}px;
+           animation-duration:${dur}s;animation-delay:${-Math.random()*dur*2}s;opacity:${.25+Math.random()*.5}"></i>`;
+    }
+    c.innerHTML=`<div class="chuva">${h}</div>`;
+  }
 }
 function numeros(m){
   const D=m.D, l=m.lua, box=$('#numeros'); box.innerHTML='';
