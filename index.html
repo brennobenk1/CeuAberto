@@ -426,9 +426,10 @@ function render(){
 /* fundo animado conforme o tempo predominante do dia */
 function modoCeu(m){
   const D=m.D, nuv=m.horas.reduce((a,h)=>a+h.nuv,0)/m.horas.length;
-  const molhadas=m.horas.filter(h=>h.cod>=51||h.chuva>0.1).length;
-  if(D.chuva>=1||D.prob>=55||D.cod>=51||molhadas>=4) return 'chuva';
-  if(nuv>=60||[3,45,48].includes(D.cod)) return 'nublado';
+  /* chuva no fundo só quando ela realmente domina o dia */
+  if(D.prob>=70 || D.chuva>=6 || D.cod>=95) return 'chuva';
+  /* chance intermediária ou céu fechado viram fumaça, não chuva */
+  if(D.prob>=38 || nuv>=60 || [3,45,48].includes(D.cod)) return 'nublado';
   return 'sol';
 }
 function fundo(m){
@@ -447,10 +448,12 @@ function fundo(m){
     c.innerHTML=`<div class="fumaca">${h}</div>`;
   }else{
     let h='';
-    for(let i=0;i<48;i++){
-      const dur=.55+Math.random()*.6;
+    const forte = m.D.chuva>=15 || m.D.prob>=90;
+    const qtd = forte?66:38;
+    for(let i=0;i<qtd;i++){
+      const dur=(forte?.45:.6)+Math.random()*.6;
       h+=`<i style="left:${Math.random()*108}%;height:${12+Math.random()*20}px;
-           animation-duration:${dur}s;animation-delay:${-Math.random()*dur*2}s;opacity:${.25+Math.random()*.5}"></i>`;
+           animation-duration:${dur}s;animation-delay:${-Math.random()*dur*2}s;opacity:${(forte?.35:.22)+Math.random()*.5}"></i>`;
     }
     c.innerHTML=`<div class="chuva">${h}</div>`;
   }
