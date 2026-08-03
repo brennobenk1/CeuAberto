@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Céu Aberto">
+  <defs>
+    <clipPath id="r"><rect width="64" height="64" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="64" height="64" fill="#0E3A4F"/>
+    <circle cx="43.5" cy="23" r="9.5" fill="#DE9A3C"/>
+    <path d="M-2 56 20 21 34 41 42.5 30 66 56Z" fill="#0E7C6B"/>
+    <path d="M20 21 34 41 20 45.5Z" fill="#9FE3D3" opacity=".85"/>
+    <path d="M42.5 30 51 41 42.5 43.5Z" fill="#9FE3D3" opacity=".55"/>
+    <rect y="55" width="64" height="9" fill="#0B2E3F"/>
+  </g>
+</svg>
