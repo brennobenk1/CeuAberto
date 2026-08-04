@@ -255,6 +255,7 @@ function fase(d){
 const IC={
  trilha:'<path d="M2 20h20"/><path d="m3 20 6-11 3.4 6"/><path d="m10 20 5.5-9L22 20"/>',
  pedal:'<circle cx="5.5" cy="17" r="3.6"/><circle cx="18.5" cy="17" r="3.6"/><path d="M8 17h4l3-8m-5 0h4"/><path d="m15 9 3.5 8"/>',
+ moto:'<circle cx="5" cy="16.8" r="3.3"/><circle cx="19" cy="16.8" r="3.3"/><path d="M5 16.8h3.7l2.4-4.4h4.5"/><path d="m15.6 12.4 3.4 4.4"/><path d="m14.2 8.2 1.8 4.2"/><path d="M12.8 7.9h3.3"/><path d="M8.7 16.8 11 12.4"/>',
  corrida:'<circle cx="14" cy="4.6" r="2"/><path d="m6 21 3-5 3.5-2.2-1-4.3-3.5 2L6 14"/><path d="m12.5 9.5 3.5 2 1 3.5"/><path d="m16 11.5 4-1.5"/>',
  praia:'<circle cx="12" cy="9" r="3.6"/><path d="M12 2.6v1.4M4.6 9H6M18 9h1.4M6.8 3.8l1 1M16.2 3.8l-1 1"/><path d="M2 19c2-1.6 3.4-1.6 5 0 1.7 1.6 3.3 1.6 5 0s3.3-1.6 5 0c1.6 1.6 3 1.6 5 0"/>',
  pesca:'<path d="M3 12c3-4 6.8-6 10.5-6 4.4 0 7.4 2.6 8.9 6-1.5 3.4-4.5 6-8.9 6-3.7 0-7.5-2-10.5-6Z"/><path d="M3 12c1.7-1.1 2.7-2.6 3.1-4.3M3 12c1.7 1.1 2.7 2.6 3.1 4.3"/><circle cx="17" cy="10.3" r="1" fill="currentColor" stroke="none"/><path d="M11 9.6c1.4 1.4 1.4 3.4 0 4.8"/>',
@@ -264,6 +265,7 @@ const IC={
  escalada:'<path d="M4 21V3"/><path d="M4 5.5h9l-2.5 3.2L13 12H4"/><path d="M14 14.5c2 .8 3.4 2.6 4 5"/>',
  remo:'<path d="M2 17.5c2-1.4 3.4-1.4 5 0 1.7 1.4 3.3 1.4 5 0s3.3-1.4 5 0c1.6 1.4 3 1.4 5 0"/><path d="M4 13.5c3.5 2 12.5 2 16 0"/><path d="m8 12 8-8"/>',
  churrasco:'<path d="M12 3c1.6 2 .4 3.4 0 4.6-.5 1.5.6 2.7 1.6 3.4"/><path d="M4.5 12.5h15a7.5 7.5 0 0 1-15 0Z"/><path d="m8 20 1.6-3.2M16 20l-1.6-3.2"/>',
+ moto:'<circle cx="5.3" cy="16.8" r="3.4"/><circle cx="18.7" cy="16.8" r="3.4"/><path d="M5.3 16.8 8.6 10.4h4.4l3.3 6.4"/><path d="M8.6 10.4h5.8"/><path d="M15.4 8.1h2.7l1.4 2.5"/><path d="m17.3 8.5 1.4 8.3"/>',
  ave:'<circle cx="13" cy="7.2" r="2.4"/><path d="m15.6 6.6 2.9 1-2.9 1"/><path d="M11.6 9.4c-2.7.7-4.4 2.7-4.4 5 0 1.7 1.3 3 3 3h2.3c2.5 0 4.5-2 4.5-4.5 0-1.7-.9-3.1-2.3-3.9"/><path d="m7.2 14.4-4.2 1.8 3.6 1.6"/><path d="M11 17.4v2.2M13.4 17.4v2.2"/><path d="M3.5 20h17"/>',
  cao:'<path d="M6.5 10.5c-1.5 0-2.5 1.4-2.5 3.2 0 3 2.6 5.3 4.4 5.3h7.2c1.8 0 4.4-2.3 4.4-5.3 0-1.8-1-3.2-2.5-3.2"/><path d="M6.5 10.5 5 5l3.5 2.5h7L19 5l-1.5 5.5"/>'
 };
@@ -276,6 +278,7 @@ const R={
  uv:(p=1)=>h=>{const v=Math.max(0,h.uv-6)*4.5*p;return v>3?{v,k:'uv',m:`sol forte (UV ${nm(h.uv,1)})`}:null},
  nuvem:(p=1)=>h=>{const v=Math.max(0,h.nuv-35)*.45*p;return v>3?{v,k:'nuvem',m:`céu encoberto (${nm(h.nuv)}%)`}:null},
  abafado:(p=1)=>h=>{const v=(h.umid>78&&h.temp>24?(h.umid-78)*1.3:0)*p;return v>3?{v,k:'abafado',m:`ar abafado (${nm(h.umid)}% de umidade)`}:null},
+ neblina:(p=1)=>h=>(h.cod===45||h.cod===48)?{v:45*p,k:'neblina',m:'neblina na estrada'}:null,
  raio:(p=1)=>h=>h.cod>=95?{v:80*p,k:'raio',m:'tempestade com raios'}:null,
  aurora:(p=1)=>h=>{const t=h.hora.getHours()+h.hora.getMinutes()/60;
    const d=Math.min(Math.abs(t-(h.hn+1.2)),Math.abs(t-(h.hp-1.6)));
@@ -285,6 +288,7 @@ const R={
 const ATIVS=[
  {id:'trilha',nome:'Trilha e caminhada',ic:IC.trilha,rs:[R.chuva(),R.molhado(.7),R.temp(11,28),R.uv(.5),R.raio(),R.rajada(45,.6)]},
  {id:'pedal',nome:'Pedalar',ic:IC.pedal,rs:[R.chuva(1.15),R.molhado(.6),R.temp(12,30,.9),R.vento(22),R.rajada(38,.9),R.uv(.5),R.raio()]},
+ {id:'moto',nome:'Andar de moto',ic:IC.moto,rs:[R.chuva(1.45),R.molhado(.9),R.temp(14,34,1),R.vento(24,1.1),R.rajada(34,1.25),R.raio(1.3)]},
  {id:'corrida',nome:'Correr na rua',ic:IC.corrida,rs:[R.chuva(.85),R.temp(8,24,1.25),R.abafado(),R.uv(.7),R.raio()]},
  {id:'praia',nome:'Praia e banho de mar',ic:IC.praia,rs:[R.chuva(1.2),R.temp(24,36,1.1),R.nuvem(.8),R.vento(24,.9),R.uv(.35),R.raio()]},
  {id:'pesca',nome:'Pescar',ic:IC.pesca,rs:[R.chuva(.5),R.vento(18,1.1),R.rajada(32),R.temp(10,33,.5),R.raio(1.2)]},
@@ -294,6 +298,7 @@ const ATIVS=[
  {id:'escalada',nome:'Escalada em rocha',ic:IC.escalada,rs:[R.chuva(1.5),R.molhado(1.3),R.temp(8,29,.9),R.rajada(35),R.abafado(.7),R.raio(1.4)]},
  {id:'remo',nome:'Caiaque e stand-up',ic:IC.remo,rs:[R.chuva(),R.vento(15,1.4),R.rajada(28,1.3),R.temp(17,35,.9),R.raio(1.4)]},
  {id:'churrasco',nome:'Churrasco no quintal',ic:IC.churrasco,rs:[R.chuva(1.25),R.vento(22),R.temp(14,34,.7),R.raio(1.1)]},
+ {id:'moto',nome:'Andar de moto',ic:IC.moto,rs:[R.chuva(1.5),R.molhado(.8),R.rajada(30,1.3),R.vento(26),R.temp(7,34,.8),R.neblina(),R.raio(1.4)]},
  {id:'ave',nome:'Passarinhar',ic:IC.ave,rs:[R.aurora(1.1),R.chuva(1.1),R.vento(16,1.2),R.rajada(30,.9),R.temp(6,32,.5),R.raio()]},
  {id:'cao',nome:'Passear com o cão',ic:IC.cao,rs:[R.chuva(),R.temp(10,27,1.3),R.uv(.4),R.raio(1.1)]}
 ];
@@ -328,6 +333,31 @@ async function reverso(lat,lon){
 }
 
 /* ---------- modelo do dia ---------- */
+function hObj(H,k,ilum,hn,hp){
+  let ac=0; for(let j=Math.max(0,k-5);j<=k;j++) ac+=H.precipitation[j]||0;
+  return {hora:nd(H.time[k]),temp:H.temperature_2m[k],sens:H.apparent_temperature[k],chuva:H.precipitation[k]||0,
+    prob:H.precipitation_probability?.[k]??0,ac,vento:H.wind_speed_10m[k],rajada:H.wind_gusts_10m[k],
+    nuv:H.cloud_cover[k],uv:H.uv_index?.[k]??0,umid:H.relative_humidity_2m[k],cod:H.weather_code[k],ilum,hn,hp};
+}
+/* acampar se julga pela noite inteira, da armação da barraca ao café da manhã */
+function noiteAcampar(d,i){
+  const a=ATIVS.find(x=>x.id==='camping'), H=d.hourly, dia=d.daily.time[i];
+  const ini=nd(dia+'T16:00'), fim=new Date(+nd(dia+'T09:00')+864e5);
+  const lua=fase(nd(dia+'T23:00')), nasc=nd(d.daily.sunrise[i]), poe=nd(d.daily.sunset[i]);
+  const hn=nasc.getHours()+nasc.getMinutes()/60, hp=poe.getHours()+poe.getMinutes()/60;
+  const hs=[]; H.time.forEach((t,k)=>{const x=nd(t); if(x>=ini&&x<=fim) hs.push(hObj(H,k,lua.ilum,hn,hp))});
+  if(!hs.length) return null;
+  const ns=hs.map(h=>({h,r:avaliar(a,h)}));
+  const media=ns.reduce((s,x)=>s+x.r.n,0)/ns.length, pior=Math.min(...ns.map(x=>x.r.n));
+  const f=.6*media+.4*pior;                       /* uma hora ruim de madrugada estraga a noite toda */
+  const mo={}; ns.forEach(x=>x.r.ms.forEach(y=>{const c=mo[y.k]||(mo[y.k]={v:0,m:y.m,p:0});c.v+=y.v;if(y.v>c.p){c.p=y.v;c.m=y.m}}));
+  const madrugada=ns.filter(x=>{const h=x.h.hora.getHours();return h>=22||h<=6});
+  return {n:Math.round(f),f,por:Object.values(mo).sort((x,y)=>y.v-x.v).map(x=>x.m),melhor:null,
+    noite:{ini,fim,parcial:hs.length<14,
+      tmin:Math.min(...(madrugada.length?madrugada:ns).map(x=>x.h.sens)),
+      chuva:+ns.reduce((s,x)=>s+x.h.chuva,0).toFixed(1),
+      vento:Math.max(...ns.map(x=>x.h.rajada)), lua:lua.nome, ilum:lua.ilum}};
+}
 function relogio(d){
   const off=(d&&d.utc_offset_seconds!=null?d.utc_offset_seconds:-new Date().getTimezoneOffset()*60)*1000;
   const t=new Date(Date.now()+off);
@@ -339,10 +369,7 @@ function modelo(d,i){
   const nasc=nd(d.daily.sunrise[i]), poe=nd(d.daily.sunset[i]);
   const lua=fase(nd(data+'T12:00'));
   const hnF=nasc.getHours()+nasc.getMinutes()/60, hpF=poe.getHours()+poe.getMinutes()/60;
-  const horas=ix.map(k=>{let ac=0;for(let j=Math.max(0,k-5);j<=k;j++)ac+=H.precipitation[j]||0;
-    return{hora:nd(H.time[k]),temp:H.temperature_2m[k],sens:H.apparent_temperature[k],chuva:H.precipitation[k]||0,
-      prob:H.precipitation_probability?.[k]??0,ac,vento:H.wind_speed_10m[k],rajada:H.wind_gusts_10m[k],
-      nuv:H.cloud_cover[k],uv:H.uv_index?.[k]??0,umid:H.relative_humidity_2m[k],cod:H.weather_code[k],ilum:lua.ilum,hn:hnF,hp:hpF}});
+  const horas=ix.map(k=>hObj(H,k,lua.ilum,hnF,hpF));
   const meio=hoje?horas[Math.round(cl(rel.hora,0,23))]:horas[13];
   const at=hoje&&d.current?{temp:d.current.temperature_2m,sens:d.current.apparent_temperature,umid:d.current.relative_humidity_2m,
     cod:d.current.weather_code,vento:d.current.wind_speed_10m,dir:d.current.wind_direction_10m}
@@ -359,6 +386,7 @@ function modelo(d,i){
     const mo={}; ns.forEach(x=>x.r.ms.forEach(y=>{const c=mo[y.k]||(mo[y.k]={v:0,m:y.m,p:0});c.v+=y.v;if(y.v>c.p){c.p=y.v;c.m=y.m}}));
     m.notas[a.id]={n:Math.round(f),f,por:Object.values(mo).sort((x,y)=>y.v-x.v).map(x=>x.m),melhor:janela(ns)};
   }
+  const nt=noiteAcampar(d,i); if(nt) m.notas.camping=nt;
   return m;
 }
 function janela(ns){
@@ -394,9 +422,9 @@ function faixaDia(m){
     const alt=(p/100)*(base-topo);
     g+=`<rect x="${X(h.hora.getHours())+1.5}" y="${base-alt}" width="${bw-3}" height="${alt}" rx="2.5" fill="#7FB2E5" opacity="${.35+Math.min(.45,h.chuva*.35)}"/>`;
   });
-  const j=m.notas[S.ativo].melhor;
-  if(j){
-    const a=X(hf(j.ini)),b=X(hf(j.fim));
+  const j=m.notas[S.ativo].melhor, acamp=S.ativo==='camping';
+  if(j||acamp){
+    const a=acamp?X(16):X(hf(j.ini)), b=acamp?X(24):X(hf(j.fim));
     g+=`<rect x="${a}" y="4" width="${Math.max(6,b-a)}" height="${base-2}" rx="8" fill="rgba(14,124,107,.16)" stroke="#2FBFA6" stroke-width="1.5"/>`;
   }
   g+=`<line x1="${L}" y1="${base}" x2="${L+w}" y2="${base}" stroke="rgba(234,242,239,.22)"/>`;
@@ -425,8 +453,12 @@ function render(){
   $('#resp-ic').innerHTML=`<svg viewBox="0 0 24 24">${top.a.ic}</svg>`;
   $('#resp-ic').style.background=top.n>=70?'#2FBFA6':top.n>=45?'var(--sol)':'var(--brasa)';
   $('#resp-tit').textContent=top.n>=70?`Dia bom pra ${top.a.nome.toLowerCase()}`:top.n>=45?`Dá pra ${top.a.nome.toLowerCase()}, com jeitinho`:'Hoje o tempo não ajuda';
+  const nt=m.notas.camping.noite;
+  const abre=(top.a.id==='camping'&&nt)
+    ? `Arme a barraca no fim da tarde: ${resumoNoite(nt)}. `
+    : (j?`Melhor horário: ${hm(j.ini)} às ${hm(j.fim)}. `:'');
   $('#resp-txt').textContent=top.n>=45
-    ?`${j?`Melhor horário: ${hm(j.ini)} às ${hm(j.fim)}. `:''}Deixe ${pior.a.nome.toLowerCase()} pra outro dia — ${m.notas[pior.a.id].por[0]||'as condições não ajudam'}.`
+    ?`${abre}Deixe ${pior.a.nome.toLowerCase()} pra outro dia — ${m.notas[pior.a.id].por[0]||'as condições não ajudam'}.`
     :`Nada passa de ${top.n} pontos: ${m.notas[top.a.id].por[0]||'tempo instável'}.`;
 
   fundo(m);
@@ -469,6 +501,10 @@ function fundo(m){
     c.innerHTML=`<div class="chuva">${h}</div>`;
   }
 }
+const noiteTxt=n=>`noite de ${dia3(n.ini)} → ${dia3(n.fim)}`;
+function resumoNoite(n){
+  return `${noiteTxt(n)} · mínima de ${nm(n.tmin)} °C · ${n.chuva>=.4?nm(n.chuva,1)+' mm de chuva':'sem chuva'}${n.vento>=35?' · rajadas de '+nm(n.vento)+' km/h':''}`;
+}
 function legenda(m){
   const a=ATIVS.find(x=>x.id===S.ativo).nome.toLowerCase();
   const it=(sw,t)=>`<span>${sw}<i style="font-style:normal">${t}</i></span>`;
@@ -476,7 +512,8 @@ function legenda(m){
     it('<u style="width:28px;height:9px;border-radius:5px;background:linear-gradient(90deg,#07131F,#DE9A3C 20%,#B4DDF5 50%,#DE9A3C 80%,#07131F)"></u>','cor do céu: escuro é noite, dourado é o sol no horizonte')
    +it('<u style="font-size:12px;color:rgba(255,240,214,.95)">☀ ☾</u>','nascer e pôr do sol')
    +it('<u style="width:9px;height:15px;border-radius:2px;background:rgba(127,178,229,.85)"></u>','chuva hora a hora — quanto mais alta, maior a chance')
-   +it('<u style="width:17px;height:14px;border-radius:4px;border:1.5px solid #2FBFA6;background:rgba(14,124,107,.28)"></u>','melhor horário para '+a)
+   +it('<u style="width:17px;height:14px;border-radius:4px;border:1.5px solid #2FBFA6;background:rgba(14,124,107,.28)"></u>',
+        S.ativo==='camping'?'começo da noite de acampamento (ela segue até a manhã seguinte)':'melhor horário para '+a)
    +(m.hoje?it('<u style="width:2px;height:15px;background:#fff"></u>','o momento de agora'):'');
 }
 function numeros(m){
@@ -512,30 +549,36 @@ function listaAtivs(m,rk){
   mostrar.forEach(({a,n})=>{
     const i=m.notas[a.id], b=el('button','a '+cls(n)); b.setAttribute('aria-pressed',a.id===S.ativo);
     const jan=i.melhor;
+    const linha = (a.id==='camping'&&i.noite)
+      ? (n>=60 ? resumoNoite(i.noite) : (i.por[0]||'condições estáveis')+' · '+noiteTxt(i.noite))
+      : (n>=60&&jan?`melhor das ${hm(jan.ini)} às ${hm(jan.fim)}`:(i.por[0]||'condições estáveis'));
     b.innerHTML=`<span class="ic"><svg viewBox="0 0 24 24">${a.ic}</svg></span>
-      <span class="txt"><b>${a.nome}</b><span>${n>=60&&jan?`melhor das ${hm(jan.ini)} às ${hm(jan.fim)}`:(i.por[0]||'condições estáveis')} · ${selo(n)}</span></span>
+      <span class="txt"><b>${a.nome}</b><span>${linha} · ${selo(n)}</span></span>
       <span class="pt">${n}</span>`;
     b.onclick=()=>{S.ativo=a.id;S.escolheu=true;render()};
     box.append(b);
   });
   const t=el('button','mais'); t.textContent=S.todas?'Mostrar menos':`Ver todas as ${ATIVS.length} atividades`;
   t.onclick=()=>{S.todas=!S.todas;listaAtivs(S.m,ranque(S.m))}; box.append(t);
-  $('#sub-ativ').textContent='toque para ver o melhor horário';
+  $('#sub-ativ').textContent='toque para ver o melhor horário · acampar é avaliado pela noite inteira';
 }
 function listaDias(){
   const box=$('#dias'); box.innerHTML=''; let melhor={n:-1};
   S.dados.daily.time.forEach((t,i)=>{
     const m=modelo(S.dados,i), n=m.notas[S.ativo].n;
-    if(n>melhor.n) melhor={n,i,m};
+    if(n>melhor.n && !(S.ativo==='camping' && m.notas.camping.noite.parcial)) melhor={n,i,m};
     const b=el('button','d'); b.setAttribute('aria-pressed',i===S.dia);
     const c=n>=70?'var(--agua)':n>=45?'var(--sol)':'var(--brasa)';
-    b.innerHTML=`<div class="dd">${i===0?'hoje':dia3(m.obj)}</div><div class="nn">${m.obj.getDate()}</div>
+    const acamp=S.ativo==='camping';
+    b.innerHTML=`<div class="dd">${acamp?dia3(m.obj)+'→'+dia3(new Date(+m.obj+864e5)):(i===0?'hoje':dia3(m.obj))}</div><div class="nn">${m.obj.getDate()}</div>
       <div class="pill"><i style="width:${cl(n,6,100)}%;background:${c}"></i></div>
       <div class="tt">${nm(m.D.tmax)}° <s>${nm(m.D.tmin)}°</s></div>`;
     b.onclick=()=>{S.dia=i;render();scrollTo({top:0,behavior:'smooth'})};
     box.append(b);
   });
-  $('#sub-dias').textContent=`melhor dia: ${melhor.i===0?'hoje':melhor.m.obj.toLocaleDateString('pt-BR',{weekday:'long'})}`;
+  $('#sub-dias').textContent = S.ativo==='camping'
+    ? `cada coluna é uma noite · melhor: ${melhor.m.notas.camping.noite?noiteTxt(melhor.m.notas.camping.noite):'—'}`
+    : `melhor dia: ${melhor.i===0?'hoje':melhor.m.obj.toLocaleDateString('pt-BR',{weekday:'long'})}`;
 }
 
 /* ---------- carregar ---------- */
