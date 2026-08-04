@@ -92,6 +92,9 @@ header{position:sticky;top:0;z-index:30;background:rgba(241,244,241,.92);backdro
 .faixa{margin-top:14px}
 .faixa svg{width:100%;height:auto;display:block}
 .rot{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(234,242,239,.5);margin-bottom:6px}
+.leg{display:flex;flex-wrap:wrap;gap:7px 15px;margin-top:10px;font-size:11.5px;line-height:1.3;color:rgba(234,242,239,.62)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg u{text-decoration:none;flex:0 0 auto;display:inline-block}
 
 /* alerta */
 .alerta{margin:12px 0 0;padding:11px 14px;border-radius:12px;background:rgba(192,69,43,.1);border:1px solid rgba(192,69,43,.3);font-size:14px;color:#8a2f1c}
@@ -206,6 +209,7 @@ footer{margin:26px 0 22px;font-size:12px;color:var(--fraco);text-align:center}
       <div class="faixa">
         <div class="rot" id="faixa-rot">o dia inteiro</div>
         <svg id="svg-faixa" viewBox="0 0 960 104" role="img" aria-label="Faixa do dia com sol, chuva e melhor horário"></svg>
+        <div class="leg" id="leg"></div>
       </div>
     </section>
 
@@ -253,13 +257,14 @@ const IC={
  pedal:'<circle cx="5.5" cy="17" r="3.6"/><circle cx="18.5" cy="17" r="3.6"/><path d="M8 17h4l3-8m-5 0h4"/><path d="m15 9 3.5 8"/>',
  corrida:'<circle cx="14" cy="4.6" r="2"/><path d="m6 21 3-5 3.5-2.2-1-4.3-3.5 2L6 14"/><path d="m12.5 9.5 3.5 2 1 3.5"/><path d="m16 11.5 4-1.5"/>',
  praia:'<circle cx="12" cy="9" r="3.6"/><path d="M12 2.6v1.4M4.6 9H6M18 9h1.4M6.8 3.8l1 1M16.2 3.8l-1 1"/><path d="M2 19c2-1.6 3.4-1.6 5 0 1.7 1.6 3.3 1.6 5 0s3.3-1.6 5 0c1.6 1.6 3 1.6 5 0"/>',
- pesca:'<path d="M2 12c3-4 7-6 11-6 4.5 0 7.5 2.6 9 6-1.5 3.4-4.5 6-9 6-4 0-8-2-11-6Z"/><path d="M2 12c1.6-1 2.6-2.4 3-4M2 12c1.6 1 2.6 2.4 3 4"/>',
+ pesca:'<path d="M3 12c3-4 6.8-6 10.5-6 4.4 0 7.4 2.6 8.9 6-1.5 3.4-4.5 6-8.9 6-3.7 0-7.5-2-10.5-6Z"/><path d="M3 12c1.7-1.1 2.7-2.6 3.1-4.3M3 12c1.7 1.1 2.7 2.6 3.1 4.3"/><circle cx="17" cy="10.3" r="1" fill="currentColor" stroke="none"/><path d="M11 9.6c1.4 1.4 1.4 3.4 0 4.8"/>',
  camping:'<path d="M12 3.5 3 20h18L12 3.5Z"/><path d="M12 3.5V20"/><path d="m12 12-4 8m4-8 4 8"/>',
  estrelas:'<path d="M12 2.5 14 9l6.5 2-6.5 2-2 6.5-2-6.5L3.5 11 10 9Z"/>',
  parque:'<path d="M3.5 9h17l-1.6 10.5a1 1 0 0 1-1 .5H6.1a1 1 0 0 1-1-.5L3.5 9Z"/><path d="M8 9a4 4 0 0 1 8 0"/><path d="M3.5 13h17"/>',
  escalada:'<path d="M4 21V3"/><path d="M4 5.5h9l-2.5 3.2L13 12H4"/><path d="M14 14.5c2 .8 3.4 2.6 4 5"/>',
  remo:'<path d="M2 17.5c2-1.4 3.4-1.4 5 0 1.7 1.4 3.3 1.4 5 0s3.3-1.4 5 0c1.6 1.4 3 1.4 5 0"/><path d="M4 13.5c3.5 2 12.5 2 16 0"/><path d="m8 12 8-8"/>',
  churrasco:'<path d="M12 3c1.6 2 .4 3.4 0 4.6-.5 1.5.6 2.7 1.6 3.4"/><path d="M4.5 12.5h15a7.5 7.5 0 0 1-15 0Z"/><path d="m8 20 1.6-3.2M16 20l-1.6-3.2"/>',
+ ave:'<circle cx="13" cy="7.2" r="2.4"/><path d="m15.6 6.6 2.9 1-2.9 1"/><path d="M11.6 9.4c-2.7.7-4.4 2.7-4.4 5 0 1.7 1.3 3 3 3h2.3c2.5 0 4.5-2 4.5-4.5 0-1.7-.9-3.1-2.3-3.9"/><path d="m7.2 14.4-4.2 1.8 3.6 1.6"/><path d="M11 17.4v2.2M13.4 17.4v2.2"/><path d="M3.5 20h17"/>',
  cao:'<path d="M6.5 10.5c-1.5 0-2.5 1.4-2.5 3.2 0 3 2.6 5.3 4.4 5.3h7.2c1.8 0 4.4-2.3 4.4-5.3 0-1.8-1-3.2-2.5-3.2"/><path d="M6.5 10.5 5 5l3.5 2.5h7L19 5l-1.5 5.5"/>'
 };
 const R={
@@ -272,6 +277,9 @@ const R={
  nuvem:(p=1)=>h=>{const v=Math.max(0,h.nuv-35)*.45*p;return v>3?{v,k:'nuvem',m:`céu encoberto (${nm(h.nuv)}%)`}:null},
  abafado:(p=1)=>h=>{const v=(h.umid>78&&h.temp>24?(h.umid-78)*1.3:0)*p;return v>3?{v,k:'abafado',m:`ar abafado (${nm(h.umid)}% de umidade)`}:null},
  raio:(p=1)=>h=>h.cod>=95?{v:80*p,k:'raio',m:'tempestade com raios'}:null,
+ aurora:(p=1)=>h=>{const t=h.hora.getHours()+h.hora.getMinutes()/60;
+   const d=Math.min(Math.abs(t-(h.hn+1.2)),Math.abs(t-(h.hp-1.6)));
+   const v=Math.min(55,Math.max(0,d-1.4)*7)*p;return v>3?{v,k:'hora',m:'fora do horário de maior movimento das aves'}:null},
  lua:(p=1)=>h=>{const v=h.ilum*55*p;return v>4?{v,k:'lua',m:`lua ${nm(h.ilum*100)}% iluminada`}:null}
 };
 const ATIVS=[
@@ -286,6 +294,7 @@ const ATIVS=[
  {id:'escalada',nome:'Escalada em rocha',ic:IC.escalada,rs:[R.chuva(1.5),R.molhado(1.3),R.temp(8,29,.9),R.rajada(35),R.abafado(.7),R.raio(1.4)]},
  {id:'remo',nome:'Caiaque e stand-up',ic:IC.remo,rs:[R.chuva(),R.vento(15,1.4),R.rajada(28,1.3),R.temp(17,35,.9),R.raio(1.4)]},
  {id:'churrasco',nome:'Churrasco no quintal',ic:IC.churrasco,rs:[R.chuva(1.25),R.vento(22),R.temp(14,34,.7),R.raio(1.1)]},
+ {id:'ave',nome:'Passarinhar',ic:IC.ave,rs:[R.aurora(1.1),R.chuva(1.1),R.vento(16,1.2),R.rajada(30,.9),R.temp(6,32,.5),R.raio()]},
  {id:'cao',nome:'Passear com o cão',ic:IC.cao,rs:[R.chuva(),R.temp(10,27,1.3),R.uv(.4),R.raio(1.1)]}
 ];
 const avaliar=(a,h)=>{let p=0,ms=[];for(const r of a.rs){const x=r(h);if(x){p+=x.v;ms.push(x)}}return{n:Math.round(cl(100-p,0,100)),ms}};
@@ -293,7 +302,7 @@ const cls=n=>n>=70?'bom':n>=45?'ok':'ruim';
 const selo=n=>n>=85?'ótimo':n>=70?'bom':n>=55?'dá pra ir':n>=40?'arriscado':'melhor não';
 
 /* ---------- estado ---------- */
-const S={lugar:null,dados:null,dia:0,ativo:'trilha',todas:false,modo:null};
+const S={lugar:null,dados:null,dia:0,ativo:'trilha',escolheu:false,todas:false,modo:null};
 
 /* ---------- dados (Brasil) ---------- */
 async function achar(t){
@@ -329,10 +338,11 @@ function modelo(d,i){
   const H=d.hourly, ix=[]; H.time.forEach((t,k)=>{if(t.slice(0,10)===data)ix.push(k)});
   const nasc=nd(d.daily.sunrise[i]), poe=nd(d.daily.sunset[i]);
   const lua=fase(nd(data+'T12:00'));
+  const hnF=nasc.getHours()+nasc.getMinutes()/60, hpF=poe.getHours()+poe.getMinutes()/60;
   const horas=ix.map(k=>{let ac=0;for(let j=Math.max(0,k-5);j<=k;j++)ac+=H.precipitation[j]||0;
     return{hora:nd(H.time[k]),temp:H.temperature_2m[k],sens:H.apparent_temperature[k],chuva:H.precipitation[k]||0,
       prob:H.precipitation_probability?.[k]??0,ac,vento:H.wind_speed_10m[k],rajada:H.wind_gusts_10m[k],
-      nuv:H.cloud_cover[k],uv:H.uv_index?.[k]??0,umid:H.relative_humidity_2m[k],cod:H.weather_code[k],ilum:lua.ilum}});
+      nuv:H.cloud_cover[k],uv:H.uv_index?.[k]??0,umid:H.relative_humidity_2m[k],cod:H.weather_code[k],ilum:lua.ilum,hn:hnF,hp:hpF}});
   const meio=hoje?horas[Math.round(cl(rel.hora,0,23))]:horas[13];
   const at=hoje&&d.current?{temp:d.current.temperature_2m,sens:d.current.apparent_temperature,umid:d.current.relative_humidity_2m,
     cod:d.current.weather_code,vento:d.current.wind_speed_10m,dir:d.current.wind_direction_10m}
@@ -411,6 +421,7 @@ function render(){
   $('#cond').textContent=`${desc(m.at.cod)} · sensação ${nm(m.at.sens)} °C · vento ${nm(m.at.vento)} km/h ${dirV(m.at.dir)} · máx ${nm(m.D.tmax)}° / mín ${nm(m.D.tmin)}°`;
 
   const rk=ranque(m), top=rk[0], pior=rk[rk.length-1], j=m.notas[top.a.id].melhor;
+  if(!S.escolheu) S.ativo=top.a.id;
   $('#resp-ic').innerHTML=`<svg viewBox="0 0 24 24">${top.a.ic}</svg>`;
   $('#resp-ic').style.background=top.n>=70?'#2FBFA6':top.n>=45?'var(--sol)':'var(--brasa)';
   $('#resp-tit').textContent=top.n>=70?`Dia bom pra ${top.a.nome.toLowerCase()}`:top.n>=45?`Dá pra ${top.a.nome.toLowerCase()}, com jeitinho`:'Hoje o tempo não ajuda';
@@ -420,7 +431,7 @@ function render(){
 
   fundo(m);
   $('#faixa-rot').textContent=`o dia inteiro · faixa verde = melhor horário para ${ATIVS.find(a=>a.id===S.ativo).nome.toLowerCase()}`;
-  faixaDia(m);
+  faixaDia(m); legenda(m);
   alertas(m); numeros(m); listaAtivs(m,rk); listaDias();
 }
 /* fundo animado conforme o tempo predominante do dia */
@@ -458,6 +469,16 @@ function fundo(m){
     c.innerHTML=`<div class="chuva">${h}</div>`;
   }
 }
+function legenda(m){
+  const a=ATIVS.find(x=>x.id===S.ativo).nome.toLowerCase();
+  const it=(sw,t)=>`<span>${sw}<i style="font-style:normal">${t}</i></span>`;
+  $('#leg').innerHTML=
+    it('<u style="width:28px;height:9px;border-radius:5px;background:linear-gradient(90deg,#07131F,#DE9A3C 20%,#B4DDF5 50%,#DE9A3C 80%,#07131F)"></u>','cor do céu: escuro é noite, dourado é o sol no horizonte')
+   +it('<u style="font-size:12px;color:rgba(255,240,214,.95)">☀ ☾</u>','nascer e pôr do sol')
+   +it('<u style="width:9px;height:15px;border-radius:2px;background:rgba(127,178,229,.85)"></u>','chuva hora a hora — quanto mais alta, maior a chance')
+   +it('<u style="width:17px;height:14px;border-radius:4px;border:1.5px solid #2FBFA6;background:rgba(14,124,107,.28)"></u>','melhor horário para '+a)
+   +(m.hoje?it('<u style="width:2px;height:15px;background:#fff"></u>','o momento de agora'):'');
+}
 function numeros(m){
   const D=m.D, l=m.lua, box=$('#numeros'); box.innerHTML='';
   const pico=[...m.horas].sort((a,b)=>b.prob-a.prob)[0];
@@ -494,7 +515,7 @@ function listaAtivs(m,rk){
     b.innerHTML=`<span class="ic"><svg viewBox="0 0 24 24">${a.ic}</svg></span>
       <span class="txt"><b>${a.nome}</b><span>${n>=60&&jan?`melhor das ${hm(jan.ini)} às ${hm(jan.fim)}`:(i.por[0]||'condições estáveis')} · ${selo(n)}</span></span>
       <span class="pt">${n}</span>`;
-    b.onclick=()=>{S.ativo=a.id;render()};
+    b.onclick=()=>{S.ativo=a.id;S.escolheu=true;render()};
     box.append(b);
   });
   const t=el('button','mais'); t.textContent=S.todas?'Mostrar menos':`Ver todas as ${ATIVS.length} atividades`;
@@ -519,7 +540,7 @@ function listaDias(){
 
 /* ---------- carregar ---------- */
 async function abrir(l){
-  S.lugar=l; S.dia=0; S.todas=false;
+  S.lugar=l; S.dia=0; S.todas=false; S.escolheu=false;
   $('#painel').classList.add('oculto'); $('#convite').classList.add('oculto');
   $('#carga-txt').textContent=`Lendo o céu de ${l.nome}…`; $('#carregando').classList.remove('oculto');
   fechar();
