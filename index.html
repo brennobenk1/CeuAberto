@@ -255,7 +255,7 @@ function fase(d){
 const IC={
  trilha:'<path d="M2 20h20"/><path d="m3 20 6-11 3.4 6"/><path d="m10 20 5.5-9L22 20"/>',
  pedal:'<circle cx="5.5" cy="17" r="3.6"/><circle cx="18.5" cy="17" r="3.6"/><path d="M8 17h4l3-8m-5 0h4"/><path d="m15 9 3.5 8"/>',
- moto:'<circle cx="5" cy="16.8" r="3.3"/><circle cx="19" cy="16.8" r="3.3"/><path d="M5 16.8h3.7l2.4-4.4h4.5"/><path d="m15.6 12.4 3.4 4.4"/><path d="m14.2 8.2 1.8 4.2"/><path d="M12.8 7.9h3.3"/><path d="M8.7 16.8 11 12.4"/>',
+ 
  corrida:'<circle cx="14" cy="4.6" r="2"/><path d="m6 21 3-5 3.5-2.2-1-4.3-3.5 2L6 14"/><path d="m12.5 9.5 3.5 2 1 3.5"/><path d="m16 11.5 4-1.5"/>',
  praia:'<circle cx="12" cy="9" r="3.6"/><path d="M12 2.6v1.4M4.6 9H6M18 9h1.4M6.8 3.8l1 1M16.2 3.8l-1 1"/><path d="M2 19c2-1.6 3.4-1.6 5 0 1.7 1.6 3.3 1.6 5 0s3.3-1.6 5 0c1.6 1.6 3 1.6 5 0"/>',
  pesca:'<path d="M3 12c3-4 6.8-6 10.5-6 4.4 0 7.4 2.6 8.9 6-1.5 3.4-4.5 6-8.9 6-3.7 0-7.5-2-10.5-6Z"/><path d="M3 12c1.7-1.1 2.7-2.6 3.1-4.3M3 12c1.7 1.1 2.7 2.6 3.1 4.3"/><circle cx="17" cy="10.3" r="1" fill="currentColor" stroke="none"/><path d="M11 9.6c1.4 1.4 1.4 3.4 0 4.8"/>',
@@ -288,7 +288,7 @@ const R={
 const ATIVS=[
  {id:'trilha',nome:'Trilha e caminhada',ic:IC.trilha,rs:[R.chuva(),R.molhado(.7),R.temp(11,28),R.uv(.5),R.raio(),R.rajada(45,.6)]},
  {id:'pedal',nome:'Pedalar',ic:IC.pedal,rs:[R.chuva(1.15),R.molhado(.6),R.temp(12,30,.9),R.vento(22),R.rajada(38,.9),R.uv(.5),R.raio()]},
- {id:'moto',nome:'Motociclismo',ic:IC.moto,rs:[R.chuva(1.45),R.molhado(.9),R.temp(14,34,1),R.vento(24,1.1),R.rajada(34,1.25),R.raio(1.3)]},
+ 
  {id:'corrida',nome:'Correr na rua',ic:IC.corrida,rs:[R.chuva(.85),R.temp(8,24,1.25),R.abafado(),R.uv(.7),R.raio()]},
  {id:'praia',nome:'Praia e banho de mar',ic:IC.praia,rs:[R.chuva(1.2),R.temp(24,36,1.1),R.nuvem(.8),R.vento(24,.9),R.uv(.35),R.raio()]},
  {id:'pesca',nome:'Pescar',ic:IC.pesca,rs:[R.chuva(.5),R.vento(18,1.1),R.rajada(32),R.temp(10,33,.5),R.raio(1.2)]},
@@ -298,6 +298,7 @@ const ATIVS=[
  {id:'escalada',nome:'Escalada em rocha',ic:IC.escalada,rs:[R.chuva(1.5),R.molhado(1.3),R.temp(8,29,.9),R.rajada(35),R.abafado(.7),R.raio(1.4)]},
  {id:'remo',nome:'Caiaque e stand-up',ic:IC.remo,rs:[R.chuva(),R.vento(15,1.4),R.rajada(28,1.3),R.temp(17,35,.9),R.raio(1.4)]},
  {id:'churrasco',nome:'Churrasco no quintal',ic:IC.churrasco,rs:[R.chuva(1.25),R.vento(22),R.temp(14,34,.7),R.raio(1.1)]},
+ {id:'moto',nome:'Motociclismo',ic:IC.moto,rs:[R.chuva(1.5),R.molhado(.8),R.rajada(30,1.3),R.vento(26),R.temp(7,34,.8),R.neblina(),R.raio(1.4)]},
  {id:'ave',nome:'Passarinhar',ic:IC.ave,rs:[R.aurora(1.1),R.chuva(1.1),R.vento(16,1.2),R.rajada(30,.9),R.temp(6,32,.5),R.raio()]},
  {id:'cao',nome:'Passear com o cão',ic:IC.cao,rs:[R.chuva(),R.temp(10,27,1.3),R.uv(.4),R.raio(1.1)]}
 ];
