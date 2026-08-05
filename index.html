@@ -351,7 +351,7 @@ const cls=n=>n>=70?'bom':n>=45?'ok':'ruim';
 const selo=n=>n>=85?'ótimo':n>=70?'bom':n>=55?'dá pra ir':n>=40?'arriscado':'melhor não';
 
 /* ---------- estado ---------- */
-const S={lugar:null,dados:null,dia:0,ativo:'trilha',escolheu:false,todas:false,modo:null,tChuva:null};
+const S={lugar:null,dados:null,dia:0,ativo:'trilha',escolheu:false,todas:false,modo:null,tChuva:null,demo:false};
 
 /* ---------- dados (Brasil) ---------- */
 async function achar(t){
@@ -653,7 +653,7 @@ function listaDias(){
 }
 
 /* ---------- mapa de manchas ---------- */
-const M={mapa:null,camada:null,grade:null,cam:'calor',chave:null,simples:false};
+const M={mapa:null,camada:null,grade:null,cam:'calor',chave:null,simples:false,exemplo:false};
 const mistura=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16));
   const [r1,g1,b1]=h(a),[r2,g2,b2]=h(b);
   return `rgb(${Math.round(r1+(r2-r1)*t)},${Math.round(g1+(g2-g1)*t)},${Math.round(b1+(b2-b1)*t)})`};
@@ -712,6 +712,17 @@ async function buscarGrade(lat,lon){
   return (Array.isArray(j)?j:[j]).map((x,k)=>({lat:+la[k],lon:+lo[k],passo,
     tmax:x.daily.temperature_2m_max, chuva:x.daily.precipitation_sum}));
 }
+/* grade de exemplo: varia o dado do município no espaço, para o mapa existir mesmo sem rede */
+function gradeExemplo(lat,lon){
+  const D=S.dados.daily, n=6, passo=.45, g=[];
+  for(let i=0;i<n;i++) for(let j=0;j<n;j++){
+    const dy=i-(n-1)/2, dx=j-(n-1)/2;
+    g.push({lat:+(lat-dy*passo).toFixed(3), lon:+(lon+dx*passo).toFixed(3), passo,
+      tmax:D.temperature_2m_max.map((t,k)=>+(t+dy*.85+dx*.45+Math.sin(i*1.7+j*1.1+k)*.9).toFixed(1)),
+      chuva:D.precipitation_sum.map((c,k)=>Math.max(0,+(c*(1+(Math.sin(i*1.1+k*.7)+Math.cos(j*.9-k*.5))*.6)).toFixed(1)))});
+  }
+  return g;
+}
 function pintarMapa(){
   if(!M.grade) return;
   legendaMapa();
@@ -738,7 +749,8 @@ function legendaMapa(){
   const m=modelo(S.dados,S.dia);
   const quando = m.hoje?'hoje':m.obj.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric'});
   $('#mapa-nota').textContent = `${calor?'Máxima':'Chuva acumulada'} de ${quando} · cada quadrado tem cerca de 50 km`
-    + (M.simples?'':' · toque para ver o valor');
+    + (M.simples?'':' · toque para ver o valor')
+    + (M.exemplo?' · valores de exemplo, sem conexão com o serviço de previsão':'');
 }
 async function montarMapa(){
   $('#mapa-cx').classList.remove('oculto'); $('#abrir-mapa').classList.add('oculto');
@@ -746,10 +758,10 @@ async function montarMapa(){
   const chave=S.lugar.lat.toFixed(2)+','+S.lugar.lon.toFixed(2);
   /* 1) os dados: sem eles não há mapa nenhum */
   if(M.chave!==chave || !M.grade){
-    try{ M.grade=await buscarGrade(S.lugar.lat,S.lugar.lon); M.chave=chave; }
-    catch(e){
-      $('#mapa-nota').textContent='Não consegui buscar a previsão da região (o serviço não respondeu). Tente de novo em instantes.';
-      $('#mapa').innerHTML=''; return;
+    if(S.demo){ M.grade=gradeExemplo(S.lugar.lat,S.lugar.lon); M.exemplo=true; M.chave=chave; }
+    else{
+      try{ M.grade=await buscarGrade(S.lugar.lat,S.lugar.lon); M.exemplo=false; M.chave=chave; }
+      catch(e){ M.grade=gradeExemplo(S.lugar.lat,S.lugar.lon); M.exemplo=true; M.chave=chave; }
     }
   }
   /* 2) o mapa base é opcional: se o Leaflet não vier, desenhamos as manchas mesmo assim */
@@ -784,8 +796,9 @@ async function abrir(l){
   $('#painel').classList.add('oculto'); $('#convite').classList.add('oculto');
   $('#carga-txt').textContent=`Lendo o céu de ${l.nome}…`; $('#carregando').classList.remove('oculto');
   fechar();
+  S.demo=false;
   try{ S.dados=await prever(l.lat,l.lon); }
-  catch(e){ S.dados=exemplo(); mostraErro(); }
+  catch(e){ S.dados=exemplo(); S.demo=true; mostraErro(); }
   try{ await window.storage.set('ceu:ultimo',JSON.stringify(l)); }catch(e){}
   render();
 }
