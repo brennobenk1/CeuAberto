@@ -344,7 +344,7 @@ const ATIVS=[
  {id:'churrasco',nome:'Churrasco no quintal',ic:IC.churrasco,rs:[R.chuva(1.25),R.vento(22),R.temp(14,34,.7),R.raio(1.1)]},
  {id:'moto',nome:'Motociclismo',ic:IC.moto,rs:[R.chuva(1.5),R.molhado(.8),R.rajada(30,1.3),R.vento(26),R.temp(7,34,.8),R.neblina(),R.raio(1.4)]},
  {id:'ave',nome:'Passarinhar',ic:IC.ave,rs:[R.aurora(1.1),R.chuva(1.1),R.vento(16,1.2),R.rajada(30,.9),R.temp(6,32,.5),R.raio()]},
- {id:'cao',nome:'Passear com o cão',ic:IC.cao,rs:[R.chuva(),R.temp(10,27,1.3),R.uv(.4),R.raio(1.1)]}
+ {id:'cao',nome:'Passear com os pets',ic:IC.cao,rs:[R.chuva(),R.temp(10,27,1.3),R.uv(.4),R.raio(1.1)]}
 ];
 const avaliar=(a,h)=>{let p=0,ms=[];for(const r of a.rs){const x=r(h);if(x){p+=x.v;ms.push(x)}}return{n:Math.round(cl(100-p,0,100)),ms}};
 const cls=n=>n>=70?'bom':n>=45?'ok':'ruim';
