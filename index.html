@@ -344,7 +344,7 @@ const ATIVS=[
  {id:'churrasco',nome:'Churrasco no quintal',ic:IC.churrasco,rs:[R.chuva(1.25),R.vento(22),R.temp(14,34,.7),R.raio(1.1)]},
  {id:'moto',nome:'Motociclismo',ic:IC.moto,rs:[R.chuva(1.5),R.molhado(.8),R.rajada(30,1.3),R.vento(26),R.temp(7,34,.8),R.neblina(),R.raio(1.4)]},
  {id:'ave',nome:'Passarinhar',ic:IC.ave,rs:[R.aurora(1.1),R.chuva(1.1),R.vento(16,1.2),R.rajada(30,.9),R.temp(6,32,.5),R.raio()]},
- {id:'cao',nome:'Passear com os animais',ic:IC.cao,rs:[R.chuva(),R.temp(10,27,1.3),R.uv(.4),R.raio(1.1)]}
+ {id:'cao',nome:'Passear com o cão',ic:IC.cao,rs:[R.chuva(),R.temp(10,27,1.3),R.uv(.4),R.raio(1.1)]}
 ];
 const avaliar=(a,h)=>{let p=0,ms=[];for(const r of a.rs){const x=r(h);if(x){p+=x.v;ms.push(x)}}return{n:Math.round(cl(100-p,0,100)),ms}};
 const cls=n=>n>=70?'bom':n>=45?'ok':'ruim';
@@ -653,7 +653,7 @@ function listaDias(){
 }
 
 /* ---------- mapa de manchas ---------- */
-const M={mapa:null,camada:null,grade:null,cam:'calor',chave:null};
+const M={mapa:null,camada:null,grade:null,cam:'calor',chave:null,simples:false};
 const mistura=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16));
   const [r1,g1,b1]=h(a),[r2,g2,b2]=h(b);
   return `rgb(${Math.round(r1+(r2-r1)*t)},${Math.round(g1+(g2-g1)*t)},${Math.round(b1+(b2-b1)*t)})`};
@@ -666,15 +666,39 @@ function escalaCor(v,paradas){
 const CALOR=[[6,'#2C7BB6'],[13,'#79B4CE'],[19,'#A9D8AE'],[25,'#F5E08A'],[30,'#F0A045'],[35,'#DD4E2A'],[41,'#8E1B32']];
 const CHUVA=[[0,'#DCE7E4'],[1,'#BBE0F2'],[5,'#77BCE8'],[15,'#3B7FD4'],[35,'#2A3BA6'],[70,'#6B1F9E']];
 
-function carregarLeaflet(){
+const CDNS=[['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'],
+            ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js']];
+function carregarLeaflet(i=0){
   if(window.L) return Promise.resolve();
+  if(i>=CDNS.length) return Promise.reject(new Error('leaflet'));
   return new Promise((ok,err)=>{
-    const c=document.createElement('link'); c.rel='stylesheet';
-    c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'; document.head.append(c);
-    const j=document.createElement('script');
-    j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';
-    j.onload=ok; j.onerror=()=>err(new Error('leaflet')); document.head.append(j);
-  });
+    const [css,js]=CDNS[i];
+    const c=document.createElement('link'); c.rel='stylesheet'; c.href=css; document.head.append(c);
+    const j=document.createElement('script'); j.src=js;
+    j.onload=()=>window.L?ok():err(new Error('leaflet'));
+    j.onerror=()=>err(new Error('leaflet'));
+    document.head.append(j);
+  }).catch(()=>carregarLeaflet(i+1));
+}
+/* plano B: as mesmas manchas em SVG, sem mapa base e sem depender de CDN */
+function mapaSimples(){
+  const g=M.grade, d=S.dia, calor=M.cam==='calor', n=6, W=600, c=W/n;
+  const lats=[...new Set(g.map(x=>x.lat))].sort((a,b)=>b-a);
+  const lons=[...new Set(g.map(x=>x.lon))].sort((a,b)=>a-b);
+  let sv=`<svg viewBox="0 0 ${W} ${W+34}" style="width:100%;height:100%;display:block">`;
+  lats.forEach((la,i)=>lons.forEach((lo,j)=>{
+    const cel=g.find(x=>x.lat===la&&x.lon===lo); if(!cel) return;
+    const v=calor?cel.tmax[d]:cel.chuva[d]; if(v==null) return;
+    const cor=calor?escalaCor(v,CALOR):escalaCor(v,CHUVA);
+    const txt=calor?`${nm(v)}°`:(v>=.2?`${nm(v,1)}`:'—');
+    sv+=`<rect x="${j*c+1.5}" y="${i*c+1.5}" width="${c-3}" height="${c-3}" rx="7" fill="${cor}" opacity="${calor?.92:(v<.2?.3:.55+Math.min(.4,v/30))}"/>
+      <text x="${j*c+c/2}" y="${i*c+c/2+6}" text-anchor="middle" font-family="Public Sans,sans-serif" font-size="19" font-weight="600" fill="rgba(18,35,31,.8)">${txt}</text>`;
+  }));
+  sv+=`<circle cx="${W/2}" cy="${W/2}" r="15" fill="none" stroke="#12231F" stroke-width="3"/>
+    <circle cx="${W/2}" cy="${W/2}" r="5" fill="#12231F"/>
+    <text x="${W/2}" y="${W+14}" text-anchor="middle" font-family="Public Sans,sans-serif" font-size="17" fill="rgba(18,35,31,.55)">${S.lugar.nome} fica no círculo · norte para cima · cada quadrado ≈ 50 km</text>
+    <text x="${W/2}" y="${W+32}" text-anchor="middle" font-family="Public Sans,sans-serif" font-size="15" fill="rgba(18,35,31,.4)">mapa base indisponível — mostrando só as manchas</text></svg>`;
+  $('#mapa').innerHTML=sv;
 }
 async function buscarGrade(lat,lon){
   const n=6, passo=.45, la=[], lo=[];
@@ -689,7 +713,9 @@ async function buscarGrade(lat,lon){
     tmax:x.daily.temperature_2m_max, chuva:x.daily.precipitation_sum}));
 }
 function pintarMapa(){
-  if(!M.mapa||!M.grade) return;
+  if(!M.grade) return;
+  legendaMapa();
+  if(M.simples||!M.mapa) return mapaSimples();
   M.camada.clearLayers();
   const d=S.dia, calor=M.cam==='calor', meia=.45/2;
   M.grade.forEach(c=>{
@@ -703,34 +729,45 @@ function pintarMapa(){
   });
   L.circleMarker([S.lugar.lat,S.lugar.lon],{radius:6,color:'#fff',weight:2.5,fillColor:'#12231F',fillOpacity:1})
    .bindTooltip(S.lugar.nome,{permanent:false}).addTo(M.camada);
-  const gr = calor
-    ? 'linear-gradient(90deg,#2C7BB6,#A9D8AE,#F5E08A,#DD4E2A,#8E1B32)'
-    : 'linear-gradient(90deg,#DCE7E4,#77BCE8,#3B7FD4,#6B1F9E)';
-  $('#escala').innerHTML = calor
-    ? `6°<u style="background:${gr}"></u>41°`
-    : `0<u style="background:${gr}"></u>70 mm`;
-  const m=modelo(S.dados,d);
-  $('#mapa-nota').textContent = `${calor?'Máxima':'Chuva acumulada'} de ${m.hoje?'hoje':m.obj.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric'})} · cada quadrado tem cerca de 50 km · toque para ver o valor`;
+}
+function legendaMapa(){
+  const calor=M.cam==='calor';
+  const gr = calor ? 'linear-gradient(90deg,#2C7BB6,#A9D8AE,#F5E08A,#DD4E2A,#8E1B32)'
+                   : 'linear-gradient(90deg,#DCE7E4,#77BCE8,#3B7FD4,#6B1F9E)';
+  $('#escala').innerHTML = calor ? `6°<u style="background:${gr}"></u>41°` : `0<u style="background:${gr}"></u>70 mm`;
+  const m=modelo(S.dados,S.dia);
+  const quando = m.hoje?'hoje':m.obj.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric'});
+  $('#mapa-nota').textContent = `${calor?'Máxima':'Chuva acumulada'} de ${quando} · cada quadrado tem cerca de 50 km`
+    + (M.simples?'':' · toque para ver o valor');
 }
 async function montarMapa(){
-  const cx=$('#mapa-cx'); cx.classList.remove('oculto'); $('#abrir-mapa').classList.add('oculto');
-  $('#mapa-nota').textContent='Carregando a grade de previsão…';
+  $('#mapa-cx').classList.remove('oculto'); $('#abrir-mapa').classList.add('oculto');
+  $('#mapa-nota').textContent='Buscando a previsão da região…';
+  const chave=S.lugar.lat.toFixed(2)+','+S.lugar.lon.toFixed(2);
+  /* 1) os dados: sem eles não há mapa nenhum */
+  if(M.chave!==chave || !M.grade){
+    try{ M.grade=await buscarGrade(S.lugar.lat,S.lugar.lon); M.chave=chave; }
+    catch(e){
+      $('#mapa-nota').textContent='Não consegui buscar a previsão da região (o serviço não respondeu). Tente de novo em instantes.';
+      $('#mapa').innerHTML=''; return;
+    }
+  }
+  /* 2) o mapa base é opcional: se o Leaflet não vier, desenhamos as manchas mesmo assim */
+  $('#mapa-nota').textContent='Montando o mapa…';
+  try{ await carregarLeaflet(); }catch(e){ M.simples=true; }
+  if(M.simples||!window.L){ M.simples=true; pintarMapa(); return; }
   try{
-    await carregarLeaflet();
-    const chave=S.lugar.lat.toFixed(2)+','+S.lugar.lon.toFixed(2);
-    if(M.chave!==chave || !M.grade){ M.grade=await buscarGrade(S.lugar.lat,S.lugar.lon); M.chave=chave; }
     if(!M.mapa){
       M.mapa=L.map('mapa',{scrollWheelZoom:false,zoomControl:true,attributionControl:true});
       L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-        {maxZoom:12,minZoom:5,attribution:'&copy; OpenStreetMap · CARTO · previsão Open-Meteo'}).addTo(M.mapa);
+        {maxZoom:12,minZoom:5,subdomains:'abcd',
+         attribution:'&copy; OpenStreetMap · CARTO · previsão Open-Meteo'}).addTo(M.mapa);
       M.camada=L.layerGroup().addTo(M.mapa);
     }
     M.mapa.setView([S.lugar.lat,S.lugar.lon],7);
     setTimeout(()=>M.mapa.invalidateSize(),60);
     pintarMapa();
-  }catch(e){
-    $('#mapa-nota').textContent='Não foi possível carregar o mapa agora. Verifique a conexão e tente de novo.';
-  }
+  }catch(e){ M.simples=true; pintarMapa(); }
 }
 $('#abrir-mapa').onclick=montarMapa;
 document.querySelector('.mapa-bt').onclick=e=>{
