@@ -327,7 +327,7 @@ const cls=n=>n>=70?'bom':n>=45?'ok':'ruim';
 const selo=n=>n>=85?'ótimo':n>=70?'bom':n>=55?'dá pra ir':n>=40?'arriscado':'melhor não';
 
 /* ---------- estado ---------- */
-const S={lugar:null,dados:null,dia:0,ativo:'trilha',escolheu:false,todas:false,modo:null};
+const S={lugar:null,dados:null,dia:0,ativo:'trilha',escolheu:false,todas:false,modo:null,tChuva:null};
 
 /* ---------- dados (Brasil) ---------- */
 async function achar(t){
@@ -436,11 +436,14 @@ function faixaDia(m){
     <stop offset="${cl((hp-1)/24,0,1)}" stop-color="#8CC3E8"/><stop offset="${cl(hp/24,0,1)}" stop-color="#DE9A3C"/>
     <stop offset="1" stop-color="#07131F"/></linearGradient></defs>
     <rect x="${L}" y="6" width="${w}" height="20" rx="7" fill="url(#c)"/>`;
-  const bw=w/24;
+  const bw=w/24; let alvos='', altura={};
   m.horas.forEach(h=>{
     const p=cl(Math.max(h.prob,Math.min(100,h.chuva*25)),0,100); if(p<5)return;
-    const alt=(p/100)*(base-topo);
-    g+=`<rect x="${X(h.hora.getHours())+1.5}" y="${base-alt}" width="${bw-3}" height="${alt}" rx="2.5" fill="#7FB2E5" opacity="${.35+Math.min(.45,h.chuva*.35)}"/>`;
+    const alt=(p/100)*(base-topo), hr=h.hora.getHours(); altura[hr]=alt;
+    g+=`<rect x="${X(hr)+1.5}" y="${base-alt}" width="${bw-3}" height="${alt}" rx="2.5" fill="#7FB2E5" opacity="${.35+Math.min(.45,h.chuva*.35)}"/>`;
+    alvos+=`<rect x="${X(hr)}" y="${topo-8}" width="${bw}" height="${base-topo+8}" fill="transparent"
+      style="cursor:pointer" data-h="${hr}" role="button" tabindex="0"
+      aria-label="${hr} horas: ${nm(h.chuva,1)} milímetros de chuva, ${Math.round(h.prob)} por cento de chance"></rect>`;
   });
   const j=m.notas[S.ativo].melhor, acamp=S.ativo==='camping';
   if(j||acamp){
@@ -456,7 +459,31 @@ function faixaDia(m){
   });
   if(m.hoje){const x=X(cl(m.agora,0,24));
     g+=`<line x1="${x}" y1="2" x2="${x}" y2="${base+4}" stroke="#fff" stroke-width="2"/><circle cx="${x}" cy="2" r="4" fill="#fff"/>`;}
-  $('#svg-faixa').innerHTML=g;
+  const svg=$('#svg-faixa');
+  svg.innerHTML=g+alvos;
+
+  svg.onclick=e=>{
+    const alvo=e.target.closest('[data-h]'); if(!alvo) return;
+    mostrarChuva(+alvo.dataset.h);
+  };
+  svg.onkeydown=e=>{
+    if(e.key!=='Enter'&&e.key!==' ') return;
+    const alvo=e.target.closest('[data-h]'); if(!alvo) return;
+    e.preventDefault(); mostrarChuva(+alvo.dataset.h);
+  };
+  function mostrarChuva(hr){
+    const h=m.horas.find(x=>x.hora.getHours()===hr); if(!h) return;
+    clearTimeout(S.tChuva); svg.querySelector('#balao')?.remove();
+    const txt=`${String(hr).padStart(2,'0')}h · ${nm(h.chuva,1)} mm · ${Math.round(h.prob)}% de chance`;
+    const lw=txt.length*fs*.56+20, lh=fs*2.1;
+    const x=cl(X(hr+.5)-lw/2, L, L+w-lw), y=cl(base-(altura[hr]||0)-lh-6, 30, base-lh);
+    const ns='http://www.w3.org/2000/svg', gg=document.createElementNS(ns,'g');
+    gg.setAttribute('id','balao'); gg.setAttribute('pointer-events','none');
+    gg.innerHTML=`<rect x="${x}" y="${y}" width="${lw}" height="${lh}" rx="${lh/2}" fill="#F4F8FA" opacity=".96"/>
+      <text x="${x+lw/2}" y="${y+lh*.66}" fill="#0E3A4F" font-family="Public Sans,sans-serif" font-size="${fs}" font-weight="600" text-anchor="middle">${txt}</text>`;
+    svg.append(gg);
+    S.tChuva=setTimeout(()=>gg.remove(),5000);
+  }
 }
 
 /* ---------- render ---------- */
@@ -531,7 +558,7 @@ function legenda(m){
   $('#leg').innerHTML=
     it('<u style="width:28px;height:9px;border-radius:5px;background:linear-gradient(90deg,#07131F,#DE9A3C 20%,#B4DDF5 50%,#DE9A3C 80%,#07131F)"></u>','cor do céu: escuro é noite, dourado é o sol no horizonte')
    +it('<u style="font-size:12px;color:rgba(255,240,214,.95)">☀ ☾</u>','nascer e pôr do sol')
-   +it('<u style="width:9px;height:15px;border-radius:2px;background:rgba(127,178,229,.85)"></u>','chuva hora a hora — quanto mais alta, maior a chance')
+   +it('<u style="width:9px;height:15px;border-radius:2px;background:rgba(127,178,229,.85)"></u>','chuva hora a hora — toque na barra para ver quantos milímetros')
    +it('<u style="width:17px;height:14px;border-radius:4px;border:1.5px solid #2FBFA6;background:rgba(14,124,107,.28)"></u>',
         S.ativo==='camping'?'começo da noite de acampamento (ela segue até a manhã seguinte)':'melhor horário para '+a)
    +(m.hoje?it('<u style="width:2px;height:15px;background:#fff"></u>','o momento de agora'):'');
