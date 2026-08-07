@@ -115,7 +115,8 @@ header{position:sticky;top:0;z-index:1200;background:rgba(241,244,241,.92);backd
 .n .s{font-size:12.5px;color:var(--fraco);margin-top:2px}
 
 /* seções */
-h2.tit{font-size:19px;font-weight:600;margin:24px 0 10px;display:flex;align-items:baseline;gap:10px}
+h2.tit{font-size:19px;font-weight:600;margin:24px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2.tit small{flex:1 1 auto;min-width:0}
 h2.tit small{font-family:var(--corpo);font-size:13px;font-weight:400;color:var(--fraco);letter-spacing:0}
 
 .ativs{background:var(--papel);border:1px solid var(--linha);border-radius:14px;overflow:hidden}
@@ -154,6 +155,8 @@ h2.tit small{font-family:var(--corpo);font-size:13px;font-weight:400;color:var(-
 .centro{text-align:center;padding:56px 16px}
 .centro h1{font-size:27px;font-weight:800;margin-bottom:8px}
 .centro p{color:var(--fraco);max-width:38ch;margin:0 auto 18px;font-size:15px}
+.estado{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13.5px;min-height:20px;margin-bottom:12px!important}
+.estado .giro{width:14px;height:14px;border-width:2px;margin:0}
 .bt{display:inline-flex;gap:8px;align-items:center;background:var(--ceu);color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:16px}
 .chips button{border:1px solid var(--linha);background:var(--papel);border-radius:999px;padding:7px 13px;font-size:14px}
@@ -214,11 +217,12 @@ body{-webkit-tap-highlight-color:rgba(14,124,107,.15)}
 </div></header>
 
 <main class="env">
-  <div id="carregando" class="centro"><div class="giro"></div><p id="carga-txt">Procurando o município mais próximo…</p></div>
+  <div id="carregando" class="centro oculto"><div class="giro"></div><p id="carga-txt">Lendo o céu…</p></div>
 
-  <div id="convite" class="centro oculto">
+  <div id="convite" class="centro">
     <h1>Dá pra sair hoje?</h1>
     <p>Deixe o Céu Aberto ver sua localização para abrir direto no município mais próximo — ou busque pelo nome.</p>
+    <p class="estado" id="estado"></p>
     <button class="bt" id="permitir">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.4 7-11a7 7 0 1 0-14 0c0 4.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>
       Usar minha localização
@@ -281,7 +285,8 @@ body{-webkit-tap-highlight-color:rgba(14,124,107,.15)}
     </div>
   </div>
 
-  <footer>Previsão: Open-Meteo · Fase da lua calculada no navegador · Confira sempre os alertas do INMET antes de sair.</footer>
+  <footer>Previsão: Open-Meteo · Fase da lua calculada no navegador · Confira sempre os alertas do INMET antes de sair.<br>
+    <span style="opacity:.7">versão 7 · previsão de 16 dias · <span id="dias-carregados"></span></span></footer>
 </main>
 
 <script>
@@ -672,6 +677,7 @@ function listaDias(){
   $('#prox').disabled = S.pag>=total-JANELA;
   const alcance=`dias ${S.pag+1}–${Math.min(S.pag+JANELA,total)} de ${total}`;
   const dataMelhor=melhor.m.obj.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'numeric'});
+  $('#dias-carregados').textContent = `${total} dias recebidos do serviço`;
   $('#sub-dias').textContent = (S.ativo==='camping'
     ? `${alcance} · cada coluna é uma noite · melhor: ${melhor.m.notas.camping.noite?noiteTxt(melhor.m.notas.camping.noite):'—'}`
     : `${alcance} · melhor: ${melhor.i===0?'hoje':dataMelhor}`)
@@ -841,6 +847,7 @@ async function abrir(l){
   try{ S.dados=await prever(l.lat,l.lon); }
   catch(e){ S.dados=exemplo(); S.demo=true; mostraErro(); }
   try{ await window.storage.set('ceu:ultimo',JSON.stringify(l)); }catch(e){}
+  try{ localStorage.setItem('ceu:ultimo',JSON.stringify(l)); }catch(e){}
   render();
 }
 function mostraErro(){
@@ -848,21 +855,33 @@ function mostraErro(){
 }
 function convite(msg){
   $('#carregando').classList.add('oculto'); $('#painel').classList.add('oculto');
-  $('#convite').classList.remove('oculto');
-  if(msg) $('#convite').querySelector('p').textContent=msg;
+  $('#convite').classList.remove('oculto'); estado(msg||'');
+}
+function estado(txt,girando){
+  const e=$('#estado');
+  e.innerHTML = txt ? (girando?'<span class="giro"></span>':'')+`<span>${txt}</span>` : '';
 }
 function localizar(){
-  if(!navigator.geolocation) return convite('Seu navegador não informa a localização. Busque o município pelo nome.');
-  $('#carregando').classList.remove('oculto'); $('#convite').classList.add('oculto');
-  $('#carga-txt').textContent='Procurando o município mais próximo…';
+  $('#carregando').classList.add('oculto'); $('#painel').classList.add('oculto');
+  $('#convite').classList.remove('oculto');
+  if(!navigator.geolocation) return estado('Seu navegador não informa a localização — busque o município pelo nome.');
+  estado('Procurando o município mais próximo…',true);
+  let respondeu=false;
+  /* o navegador pode nunca responder se o aviso de permissão ficar aberto: vigia própria */
+  const vigia=setTimeout(()=>{ if(!respondeu) estado('A localização não respondeu. Autorize no cadeado da barra de endereço ou busque pelo nome.'); },12000);
   navigator.geolocation.getCurrentPosition(async p=>{
+    respondeu=true; clearTimeout(vigia);
     const {latitude:lat,longitude:lon}=p.coords;
     let l={nome:'Sua região',uf:'',lat,lon};
     try{ l=await reverso(lat,lon); }
-    catch(e){ if(String(e.message)==='fora') return convite('O Céu Aberto cobre só municípios do Brasil. Busque uma cidade brasileira pelo nome.'); }
+    catch(e){ if(String(e.message)==='fora'){ return estado('O Céu Aberto cobre só municípios do Brasil. Busque uma cidade brasileira pelo nome.'); } }
     abrir(l);
-  },()=>convite('Sem acesso à localização. Busque seu município pelo nome — leva dois segundos.'),
-  {timeout:9000,maximumAge:6e5});
+  },err=>{
+    respondeu=true; clearTimeout(vigia);
+    estado(err.code===1
+      ? 'Você bloqueou a localização. Dá para liberar no cadeado da barra de endereço, ou é só buscar pelo nome.'
+      : 'Não consegui a sua localização agora. Busque o município pelo nome — leva dois segundos.');
+  },{timeout:9000,maximumAge:6e5});
 }
 
 /* ---------- busca ---------- */
@@ -956,11 +975,16 @@ function exemplo(){
 
 /* ---------- início: sempre tenta o município mais próximo ---------- */
 (async function(){
-  let ultimo=null; try{const r=await window.storage.get('ceu:ultimo'); ultimo=r?JSON.parse(r.value):null}catch(e){}
+  let ultimo=null;
+  try{const r=await window.storage.get('ceu:ultimo'); ultimo=r?JSON.parse(r.value):null}catch(e){}
+  if(!ultimo){ try{ ultimo=JSON.parse(localStorage.getItem('ceu:ultimo')||'null'); }catch(e){} }
   if(navigator.permissions?.query){
-    try{ const st=await navigator.permissions.query({name:'geolocation'});
-      if(st.state==='granted') return localizar();
-      if(st.state==='denied') return ultimo?abrir(ultimo):convite('Sem acesso à localização. Busque seu município pelo nome.');
+    try{
+      const st=await navigator.permissions.query({name:'geolocation'});
+      if(st.state==='denied'){
+        if(ultimo) return abrir(ultimo);
+        return convite('A localização está bloqueada neste navegador. Busque seu município pelo nome.');
+      }
     }catch(e){}
   }
   localizar();
